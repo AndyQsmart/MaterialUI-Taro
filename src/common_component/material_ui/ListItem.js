@@ -42,26 +42,24 @@ class ListItem extends PureComponent {
     render() {
         const { className, style, children, dense, selected, disabled, disableGutters, divider, button, alignItems, onClick } = this.props
 
-        React.Children.map(children, (child)=>{
+        const items = React.Children.map(children, (child)=>{
             if (child && child.type) {
-                if (child.type.muiName == 'ListItemAvatar') {
-                    child.props.alignItems = alignItems
-                }
-                else if (child.type.muiName == 'ListItemIcon') {
-                    child.props.alignItems = alignItems
+                if (child.type.muiName == 'ListItemAvatar' || child.type.muiName == 'ListItemIcon') {
+                    return React.cloneElement(child, { alignItems })
                 }
             }
+            return child
         })
 
         return (
             <View 
                 className={`${styles.root} ${!disableGutters ? styles.gutters : ''} ${selected ? styles.selected : ''} ${disabled ? styles.disabled : ''} ${divider ? styles.divider : ''} ${dense ? styles.dense : ''} ${button ? styles.button_style : ''} ${styles['alignItems_'+alignItems]} ${className}`}
                 style={style}
-                onClick={onClick}
+                onClick={disabled ? undefined : onClick}
                 onTouchStart={this.onTouchStart}
                 onTouchEnd={this.onTouchEnd}
             >
-                {children}
+                {items}
                 {
                     button ?
                         <TouchRipple ref={this.touch_ripple_ref} />

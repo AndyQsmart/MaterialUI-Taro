@@ -1,0 +1,44 @@
+.demo-shell { position: absolute; top: 0; left: 0; bottom: 0; right: 0; display: flex; background: #fff; color: #263238; }
+.demo-main { flex: 1; width: 0; height: 100%; }
+.demo-content { width: 100%; box-sizing: border-box; padding: 36rpx 28rpx 0; }
+.demo-breadcrumb { display: flex; flex-wrap: wrap; gap: 16rpx; color: #78909c; font-size: 24rpx; margin-bottom: 32rpx; }
+.demo-page-heading { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; }
+.demo-page-title { font-size: 44rpx; font-weight: 600; line-height: 1.3; letter-spacing: -1rpx; }
+.demo-page-title-cn { font-weight: 400; }
+.demo-page-description { display: block; margin-top: 24rpx; font-size: 30rpx; line-height: 1.8; color: #60717c; }
+.demo-heading-divider { height: 1PX; background: #e8edf1; margin: 40rpx 0 48rpx; }
+.demo-section { margin-bottom: 56rpx; min-width: 0; }
+.demo-section-title { display: block; font-size: 32rpx; line-height: 1.5; font-weight: 500; margin-bottom: 16rpx; }
+.demo-section-description { display: block; color: #60717c; font-size: 28rpx; line-height: 1.8; margin-bottom: 24rpx; }
+.demo-example { border: 1PX solid #e0e6eb; border-radius: 12rpx; overflow: hidden; }
+.demo-preview { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24rpx; padding: 32rpx 24rpx; min-height: 112rpx; }
+.demo-preview-column { flex-direction: column; align-items: stretch; }
+.demo-code-toolbar { display: flex; align-items: center; gap: 12rpx; padding: 10rpx 20rpx; background: #f8fafc; border-top: 1PX solid #e8edf1; }
+.demo-code-language { flex: 1; font: 22rpx monospace; letter-spacing: 2rpx; color: #78909c; }
+.demo-code-scroll { width: 100%; background: #f6f8fa; }
+.demo-code { min-width: 100%; width: max-content; box-sizing: border-box; padding: 24rpx; color: #34495e; font: 23rpx/1.9 Consolas, Monaco, monospace; white-space: pre; tab-size: 2; }
+.demo-footer { margin-top: 64rpx; padding: 32rpx 0; border-top: 1PX solid #e8edf1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12rpx; color: #90a4ae; font-size: 22rpx; }
+.demo-row { display: flex; align-items: center; flex-wrap: wrap; gap: 24rpx; }
+.demo-stack { display: flex; flex-direction: column; gap: 24rpx; width: 100%; }
+.demo-caption { color: #78909c; font-size: 26rpx; line-height: 1.7; }
+.demo-paper { padding: 32rpx; min-width: 100rpx; text-align: center; }
+.demo-card { width: 520rpx; max-width: 100%; box-sizing: border-box; }
+.demo-card-cover { background: #e3f2fd; color: #1976d2; height: 200rpx; display: flex; align-items: center; justify-content: center; font-size: 64rpx; }
+.demo-card-body { padding: 32rpx; display: flex; flex-direction: column; gap: 20rpx; }
+.demo-dialog-content { padding: 48rpx; display: flex; flex-direction: column; gap: 28rpx; }
+.demo-actions { display: flex; gap: 16rpx; justify-content: flex-end; flex-wrap: wrap; }
+.demo-drawer-content { width: 480rpx; max-width: 80vw; padding: 32rpx; box-sizing: border-box; display: flex; flex-direction: column; gap: 24rpx; }
+.demo-modal-position { position: absolute; top: 0; left: 0; bottom: 0; right: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; padding: 32rpx; }
+.demo-modal-card { width: 560rpx; max-width: 100%; box-sizing: border-box; pointer-events: auto; }
+.demo-transition-stage { flex: 1; min-width: 160rpx; overflow: hidden; min-height: 180rpx; padding: 24rpx; display: flex; align-items: center; justify-content: center; border-radius: 8rpx; background: #f5f8fc; }
+.demo-transition-tile { padding: 36rpx; background: #2196f3; color: #fff; border-radius: 8rpx; text-align: center; }
+.demo-icons .demo-code { width: 100%; white-space: pre-wrap; }
+.demo-icons .demo-code text { word-break: break-word; overflow-wrap: anywhere; }
+.demo-icon-grid { display: flex; flex-wrap: wrap; gap: 16rpx; width: 100%; }
+.demo-icon-cell { width: 140rpx; flex-grow: 1; padding: 28rpx 12rpx; display: flex; flex-direction: column; align-items: center; gap: 20rpx; border: 1PX solid #e8edf1; border-radius: 8rpx; box-sizing: border-box; }
+.demo-icon-cell .fa { font-size: 40rpx; color: #546e7a; }
+.demo-icon-cell-label { font-size: 20rpx; color: #78909c; }
+.demo-swatch { width: 96rpx; height: 96rpx; border-radius: 12rpx; border: 1PX solid #e0e6eb; }
+.demo-field { min-width: 240rpx; flex: 1; }
+.demo-api { margin: 48rpx 0; }
+.demo-api-link { flex-shrink: 0; padding: 12rpx 18rpx; color: #1565c0; background: #edf6ff; border-radius: 8rpx; font-size: 24rpx; }

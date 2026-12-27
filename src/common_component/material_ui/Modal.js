@@ -1,110 +1,87 @@
 import React, { PureComponent } from 'react'
-import Taro from '@tarojs/taro'
 import { View } from '@tarojs/components'
 import Backdrop from './Backdrop'
 import Portal from './Portal'
 import styles from './Modal.module.less'
 
-// 网页版原版
-class Modal extends PureComponent {
+function hasTransition(children) {
+    return React.isValidElement(children) && Object.prototype.hasOwnProperty.call(children.props, 'in')
+}
+
+class ModalRoot extends PureComponent {
     static defaultProps = {
         className: '',
         open: false,
         BackdropComponent: Backdrop,
         BackdropProps: {},
-        // closeAfterTransition: false,
         disableBackdropClick: false,
-        disablePortal: false,
         hideBackdrop: false,
-        // keepMounted: false,
-        // onBackdropClick
-        unrenderAfterExit: false, // 单独为placeholder不隐藏问题修复
+        keepMounted: false,
     }
 
-    constructor() {
-        super(...arguments)
+    state = { exited: true }
 
-        this.state = {
-            exited: true,
-            root_node: null,
+    static getDerivedStateFromProps({ open, children }, { exited }) {
+        // Popover may still be measuring its content and never start the transition.
+        if (open && exited && hasTransition(children) && children.props.in) {
+            return { exited: false }
         }
-
-        this.onEnter = this.onEnter.bind(this)
-        this.onExited = this.onExited.bind(this)
-        this.onBackdropClick = this.onBackdropClick.bind(this)
+        return null
     }
 
-    onBackdropClick() {
+    onBackdropClick = () => {
         const { onBackdropClick, onClose } = this.props
-        if (onBackdropClick) {
-            onBackdropClick()
-        }
-        if (onClose) {
-            onClose()
-        }
+        if (onBackdropClick) onBackdropClick()
+        if (onClose) onClose()
     }
 
-    onEnter() {
-        this.setState({
-            exited: false,
-        })
-    }
+    onExited = (...args) => {
+        const { children } = this.props
+        if (!hasTransition(children) || children.props.in) return
 
-    onExited() {
-        this.setState({
-            exited: true,
-        })
-    }
-
-    componentDidMount() {
-        let _instance = Taro.getCurrentInstance()
-        let root_node = document.getElementById(_instance.page.$taroPath)
-
-        if (root_node) {
-            this.setState({
-                root_node,
-            })
-        }
-        else {
-            const onReadyEventId = _instance.router.onReady
-            Taro.eventCenter.once(onReadyEventId, () => {
-                console.log('onReady')
-                root_node = document.getElementById(_instance.page.$taroPath)
-                this.setState({
-                    root_node,
-                })
-            })
-        }
+        this.setState({ exited: true })
+        if (children.props.onExited) children.props.onExited(...args)
     }
 
     render() {
-        const { className, style, children, open, BackdropComponent, BackdropProps, disableBackdropClick, disablePortal, hideBackdrop, unrenderAfterExit } = this.props
-        const { exited, root_node } = this.state
+        const {
+            className, style, children, open, BackdropComponent, BackdropProps,
+            disableBackdropClick, hideBackdrop, keepMounted,
+        } = this.props
+        const transition = hasTransition(children)
+        const hidden = !open && (!transition || this.state.exited)
+        const mountContent = !hidden || keepMounted
 
-        if (!root_node) {
-            return null
-        }
-
+        // Taro rewrites the parent's entire child list on removal. Keep the portal
+        // root stable so exiting a modal never resends the page's ScrollViews.
         return (
-            <Portal disablePortal={disablePortal} >
-                <View
-                    className={`${styles.root} ${!open && exited ? styles.exited : ''} ${unrenderAfterExit ? styles.unrenderAfterExit : ''} ${className}`}
-                    style={style}
-                >
+            <View
+                className={`${styles.root} ${hidden ? styles.exited : ''} ${className}`}
+                style={mountContent ? style : undefined}
+            >
+                {mountContent && <React.Fragment>
                     <BackdropComponent
-                        invisible={hideBackdrop} 
+                        invisible={hideBackdrop}
                         open={open}
+                        appear
                         onClick={disableBackdropClick ? null : this.onBackdropClick}
-                        onEnter={this.onEnter}
-                        onExited={this.onExited}
                         {...BackdropProps}
-                    >
-                    </BackdropComponent>
-                    {children}
-                </View>
-            </Portal>
+                    />
+                    {transition ? React.cloneElement(children, {
+                        appear: children.props.appear !== false,
+                        onExited: this.onExited,
+                    }) : children}
+                </React.Fragment>}
+            </View>
         )
     }
 }
 
-export default Modal;
+// Start the transition lifecycle only once the portal's page is ready.
+export default function Modal({ disablePortal = false, ...props }) {
+    return (
+        <Portal disablePortal={disablePortal}>
+            <ModalRoot {...props} />
+        </Portal>
+    )
+}

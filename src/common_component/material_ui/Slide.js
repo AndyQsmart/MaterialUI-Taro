@@ -1,168 +1,94 @@
-import React, { PureComponent } from 'react';
 import Taro from '@tarojs/taro'
+import Transition, { screenDuration } from './Transition'
 
-class Slide extends PureComponent {
-    static defaultProps = {
-        direction: 'down', // 'down' 'left' 'right' 'up'
-        timeout: 225,
-        in: false,
-        // onEnter: PropTypes.func,
-        // onEntered: PropTypes.func,
-        // onEntering: PropTypes.func,
-        // onExit: PropTypes.func,
-        // onExited: PropTypes.func,
-        // onExiting: PropTypes.func,
-    }
-    
-    constructor() {
-        super(...arguments)
+let slideId = 0
 
-        this.state = {
-            transition_style: {},
-        }
+function viewportRect() {
+    const { windowWidth, windowHeight } = Taro.getSystemInfoSync()
+    return { left: 0, top: 0, right: windowWidth, bottom: windowHeight }
+}
 
-        this.system_info = null
-    }
-
-    getWindowSize() {
-        if (!this.system_info) {
-            this.system_info = Taro.getSystemInfoSync()
-        }
-        return this.system_info
-    }
-
-    onTransition(transition_style, callback) {
-        this.setState({
-            transition_style,
-        }, callback)
-    }
-
-    getTransition(direction, timeout, reset=false) {
-        let transform_define = `transform ${timeout}ms cubic-bezier(0, 0, 0.2, 1) 0ms`
-        if (reset) {
-            return {
-                transition: transform_define,
-                transform: 'translate(0, 0)',
-            }
-        }
-
-        let window_size = this.getWindowSize()
-
-        switch (direction) {
-            case 'left': {
-                return {
-                    transition: transform_define,
-                    transform: `translateX(${window_size.windowWidth}px)`,
-                }
-            }
-            case 'right': {
-                return {
-                    transition: transform_define,
-                    transform: `translateX(-${window_size.windowWidth}px)`,
-                }
-            }
-            case 'up': {
-                return {
-                    transition: transform_define,
-                    transform: `translateY(${window_size.windowHeight}px)`,
-                } 
-            }
-            default: {
-                return {
-                    transition: transform_define,
-                    transform: `translateY(-${window_size.windowHeight}px)`,
-                } 
-            }
-        }
-    }
-
-    componentDidUpdate(prevProps) {
-        const { direction, onEnter, onEntered, onExit, onExited, timeout } = this.props
-
-        // 从关闭到开启
-        if (!prevProps.in && this.props.in) {
-            if (onEnter) {
-                onEnter()
-            }
-            this.onTransition({
-                visibility: 'visible',
-                ...(this.getTransition(direction, timeout)),
-            }, ()=>{
-                Taro.nextTick(()=>{
-                    this.onTransition({
-                        visibility: 'visible',
-                        ...(this.getTransition(direction, timeout, true)),
-                    }, ()=>{
-                        setTimeout(()=>{
-                            // 动画结束
-                            if (onEntered) {
-                                onEntered()
-                            }
-                        }, timeout+10)
-                    })
-                })
-            })
-        }
-
-        // 从开启到关闭
-        if (prevProps.in && !this.props.in) {
-            if (onExit) {
-                onExit()
-            }
-            this.onTransition({
-                visibility: 'visible',
-                ...(this.getTransition(direction, timeout)),
-            }, ()=>{
-                setTimeout(()=>{
-                    this.onTransition({
-                        visibility: 'hidden',
-                        ...(this.getTransition(direction, timeout)),
-                    }, ()=>{
-                        if (onExited) {
-                            onExited()
-                        }
-                    })
-                }, timeout+10)
-            })
-        }
-    }
-
-    componentDidMount() {
-        const { direction, timeout } = this.props
-
-        if (this.props.in) {
-            this.onTransition({
-                visibility: 'visible',
-                ...(this.getTransition(direction, timeout, true)),
-            })
-        }
-        else {
-            this.onTransition({
-                visibility: 'hidden',
-                ...(this.getTransition(direction, timeout)),
-            })
-        }
-    }
-
-    render() {
-        const { children } = this.props
-        const { transition_style } = this.state
-
-        if (!children || React.Children.count(children) > 1) {
-            console.error("Need a single child")
-            return null
-        }
-
-        const childProps = children.props
-
-        return React.cloneElement(children, {
-            ...childProps,
-            style: {
-                ...transition_style,
-                ...(childProps.style),
-            },
-        })
+function hiddenTransform(direction, rect, containerRect) {
+    const bounds = containerRect || viewportRect()
+    // A custom child may not forward className. Fall back to crossing the entire boundary.
+    const child = rect || bounds
+    switch (direction) {
+        case 'left': return `translateX(${bounds.right - child.left}px)`
+        case 'right': return `translateX(${bounds.left - child.right}px)`
+        case 'up': return `translateY(${bounds.bottom - child.top}px)`
+        default: return `translateY(${bounds.top - child.bottom}px)`
     }
 }
 
-export default Slide;
+function measure(selector, container, callback) {
+    const node = typeof container === 'function' ? container() : container
+    if (process.env.TARO_ENV === 'h5') {
+        const child = document.querySelector(selector)
+        callback(child && child.getBoundingClientRect(), node && node.getBoundingClientRect())
+        return
+    }
+
+    // Read both rectangles in the same viewport coordinate system, in one round trip.
+    const query = Taro.createSelectorQuery()
+    query.select(selector).boundingClientRect()
+    const id = node && (node.uid || node.id)
+    if (id) query.select(`#${id}`).boundingClientRect()
+    query.exec(([rect, containerRect]) => callback(rect, containerRect))
+}
+
+export default class Slide extends Transition {
+    static defaultProps = { ...Transition.defaultProps, direction: 'down', timeout: screenDuration }
+
+    selectorClass = `mui-slide-${++slideId}`
+
+    getChildProps() {
+        return { className: `${this.props.children.props.className || ''} ${this.selectorClass}` }
+    }
+
+    // Commit the offscreen position before enabling the transition.
+    startAfterLayout(selector, id, animate) {
+        if (id !== this.transitionId) return
+        if (process.env.TARO_ENV === 'h5') {
+            const node = document.querySelector(selector)
+            if (node) node.getBoundingClientRect()
+            animate()
+            return
+        }
+        Taro.nextTick(() => {
+            if (id !== this.transitionId) return
+            Taro.createSelectorQuery().select(selector).boundingClientRect(animate).exec()
+        })
+    }
+
+    prepareTransition(entering, id, animate) {
+        // Reuse the endpoint on reversal so we never measure a partially translated child.
+        if (this.state.phase !== (entering ? 'exited' : 'entered')) {
+            super.prepareTransition(entering, id, animate)
+            return
+        }
+
+        // Wait for parent refs and the mini-program view layer to be ready.
+        Taro.nextTick(() => {
+            if (id !== this.transitionId) return
+            const selector = `.${this.selectorClass}`
+            measure(selector, this.props.container, (rect, containerRect) => {
+                if (id !== this.transitionId) return
+                const offset = hiddenTransform(this.props.direction, rect, containerRect)
+                if (entering) {
+                    this.setState({ phase: 'preparing', offset }, () => this.startAfterLayout(selector, id, animate))
+                } else {
+                    this.setState({ offset }, animate)
+                }
+            })
+        })
+    }
+
+    getTransitionStyle(visible, timeout, phase) {
+        const moving = phase === 'entering' || phase === 'exiting'
+        const easing = visible ? 'cubic-bezier(0, 0, 0.2, 1)' : 'cubic-bezier(0.4, 0, 0.6, 1)'
+        return {
+            transform: visible || phase === 'exited' ? 'none' : this.state.offset,
+            transition: moving ? `transform ${timeout}ms ${easing}` : 'none',
+        }
+    }
+}

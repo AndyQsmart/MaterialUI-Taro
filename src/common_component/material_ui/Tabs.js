@@ -327,18 +327,21 @@ class Tabs extends PureComponent {
         if (vertical) indicator_class_list.push(styles.indicator_vertical)
 
         let childIndex = 0;
-        React.Children.map(children, (child)=>{
+        const items = React.Children.map(children, (child)=>{
+            if (!React.isValidElement(child)) return child
             let childValue = child.props.value
             if (childValue != 0 && !childValue) {
                 childValue = childIndex
             }
-            child.props.value = childValue
-            child.props.fullWidth = (variant === 'fullWidth')
-            child.props.selected = (value == childValue)
-            child.props.onChange = onChange
-            child.props.textColor = textColor
             this.valueToIndex[childValue] = childIndex
             childIndex += 1
+            return React.cloneElement(child, {
+                value: childValue,
+                fullWidth: variant === 'fullWidth',
+                selected: value === childValue,
+                onChange,
+                textColor,
+            })
         })
 
         const scrollStart = vertical ? 'scrollTop' : 'scrollLeft'
@@ -384,7 +387,7 @@ class Tabs extends PureComponent {
                     {...scrollIntoView}
                 >
                     <View ref={this.flexContainerRef} className={`${styles.flexContainer} ${flexContainer_class_list.join(' ')}`} >
-                        {children}
+                        {items}
                         {
                             mounted ?
                                 <View className={`${styles.indicator} ${indicator_class_list.join(' ')}`}

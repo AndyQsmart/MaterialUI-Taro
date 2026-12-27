@@ -13,9 +13,9 @@ class Index extends Component {
     }
 
     componentDidMount() {
-        // Taro.redirectTo({
-        //     url: '/pages/Button/ButtonPage'
-        // }) 
+        Taro.redirectTo({
+            url: '/pages/Button/ButtonPage'
+        }) 
     }
 
     componentWillUnmount() { }

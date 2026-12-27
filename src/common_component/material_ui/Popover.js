@@ -44,11 +44,11 @@ class Popover extends PureComponent {
         super(...arguments)
 
         this.state = {
-            open_state: false,
+            positioned: false,
             paper_style: {},
         }
 
-        this.paper_ref = React.createRef()
+        this.positionRequest = null
     }
 
     getOffsetTop(rect, vertical) {
@@ -222,23 +222,28 @@ class Popover extends PureComponent {
         return paper_rect
     }
 
-    setPositioningStyles(callback) {
-        const { anchorEl } = this.props
-        let the_el = this.getAnchorEl(anchorEl)
-        // if (!the_el || !this.paper_ref.current) {
-        //     return
-        // }
+    // The portal can mount the paper later than the Popover itself.
+    setPaperRef = paper => {
+        this.paper = paper
+        this.positionRequest = null
+        if (paper && this.props.open) this.requestPosition()
+    }
 
-        let the_uid = null
-        if (the_el) {
-            the_uid = the_el.uid ? the_el.uid : the_el.id
-        }
-        let paper_uid = null
-        if (this.paper_ref.current) {
-            paper_uid = this.paper_ref.current.uid
-        }
-        // console.log('the_uid:', the_uid)
+    requestPosition() {
+        if (!this.paper || this.positionRequest) return
+        const request = {}
+        this.positionRequest = request
+        Taro.nextTick(() => {
+            if (this.positionRequest === request) this.setPositioningStyles(request)
+        })
+    }
+
+    setPositioningStyles(request) {
+        const anchor = this.getAnchorEl(this.props.anchorEl)
+        const the_uid = anchor && (anchor.uid || anchor.id)
+        const paper_uid = this.paper.uid || this.paper.id
         Taro.createSelectorQuery().select(`#${the_uid}`).boundingClientRect(res => {
+            if (this.positionRequest !== request) return
             if (!res) {
                 res = {
                     left: 0, top: 0, width: 0, height: 0,
@@ -248,12 +253,14 @@ class Popover extends PureComponent {
                 size: true,
                 computedStyle: ['transform'],
             },paper_res => {
+                if (this.positionRequest !== request) return
                 if (!paper_res) {
                     paper_res = {
                         left: 0, top: 0, width: 0, height: 0,
                     }
                 }
                 Taro.getSystemInfo().then((system_info)=>{
+                    if (this.positionRequest !== request) return
                     paper_res = this.fixPaperSize(paper_res)
                     // console.log('anchor:', res)
                     // console.log('paper:', paper_res)
@@ -269,39 +276,18 @@ class Popover extends PureComponent {
                     }
                     paper_style.transformOrigin = positioning.transformOrigin
                     // console.log(paper_style)
-                    this.setState({
-                        paper_style,
-                    }, callback)
+                    this.setState({ paper_style, positioned: true })
                 })
             }).exec()
         }).exec()
     }
 
     componentDidUpdate(prevProps) {
-        // 从关闭到开启
         if (!prevProps.open && this.props.open) {
-            this.setPositioningStyles(()=>{
-                this.setState({
-                    open_state: true,
-                })
-            })
-        }
-
-        // 从开启到关闭
-        if (prevProps.open && !this.props.open) {
-            this.setState({
-                open_state: false,
-            })
-        }
-    }
-
-    componentDidMount() {
-        if (this.props.open) {
-            this.setPositioningStyles(()=>{
-                this.setState({
-                    open_state: true,
-                })
-            })
+            this.requestPosition()
+        } else if (prevProps.open && !this.props.open) {
+            this.positionRequest = null
+            this.setState({ positioned: false })
         }
     }
 
@@ -314,7 +300,7 @@ class Popover extends PureComponent {
             ...others
         } = this.props
 
-        const { open_state, paper_style } = this.state
+        const { positioned, paper_style } = this.state
 
         let paper_ans_style = PaperProps.style ? { ...PaperProps.style } : {}
         paper_ans_style = {
@@ -324,17 +310,18 @@ class Popover extends PureComponent {
 
         return (
             <Modal
-                open={open_state}
+                open={open}
                 BackdropProps={{ invisible: true }}
                 className={`${styles.root} ${className}`}
                 {...others}
             >
                 <TransitionComponent
-                    in={open_state}
                     timeout={transitionDuration}
+                    {...TransitionProps}
+                    in={open && positioned}
                 >
                     <RefPaper
-                        theRef={this.paper_ref}
+                        theRef={this.setPaperRef}
                         elevation={elevation}
                         {...PaperProps}
                         className={`${styles.paper} ${PaperProps.className}`}

@@ -5,7 +5,6 @@ import { View, Switch as TaroSwitch } from '@tarojs/components';
 class Switch extends PureComponent {
     static defaultProps = {
         className: '',
-        checked: false,
         disabled: false,
         variant: 'material', // material, native
         size: 'medium', // large, medium, small
@@ -36,7 +35,8 @@ class Switch extends PureComponent {
     }
 
     render() {
-        const { className, style, variant, size, color, checked, disabled, onChange } = this.props
+        // 在渲染时设置默认值，让 FormControlLabel 能传入未显式指定的 checked。
+        const { className, style, variant, size, color, checked = false, disabled, onChange } = this.props
 
         if (variant == 'native') {
             return (

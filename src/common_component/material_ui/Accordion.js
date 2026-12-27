@@ -20,8 +20,8 @@ class Accordion extends PureComponent {
     }
 
     onChange(e) {
-        const { onChange, expanded } = this.props
-        if (onChange) {
+        const { onChange, expanded, disabled } = this.props
+        if (!disabled && onChange) {
             onChange(e, !expanded)
         }
     }
@@ -34,14 +34,13 @@ class Accordion extends PureComponent {
         let AccordionActions_child = null
         let other_child = []
         React.Children.map(children, (child)=>{
-            if (child.type) {
+            if (child && child.type) {
                 if (child.type.muiName == 'AccordionSummary') {
-                    AccordionSummary_child = child
-                    AccordionSummary_child.props.expanded = expanded
-                    AccordionSummary_child.props.disabled = disabled
-                    if (!AccordionSummary_child.props.onClick) {
-                        AccordionSummary_child.props.onClick = this.onChange
-                    }
+                    AccordionSummary_child = React.cloneElement(child, {
+                        expanded,
+                        disabled,
+                        onClick: disabled ? undefined : (child.props.onClick || this.onChange),
+                    })
                 }
                 else if (child.type.muiName == 'AccordionDetails') {
                     AccordionDetails_child = child
@@ -65,7 +64,7 @@ class Accordion extends PureComponent {
                 elevation={1}
                 square
             >
-                <View class="summary" bindtap="handleChange">
+                <View>
                     {AccordionSummary_child}
                 </View>
                 <Collapse in={expanded} >

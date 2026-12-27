@@ -1,233 +1,101 @@
 import React, { PureComponent } from 'react'
 import Taro from '@tarojs/taro'
-import { View } from '@tarojs/components'
+import { View, Text, Input, ScrollView } from '@tarojs/components'
 import Drawer from '../../common_component/material_ui/Drawer'
-import Paper from '../../common_component/material_ui/Paper'
-import List from '../../common_component/material_ui/List'
-import ListItem from '../../common_component/material_ui/ListItem'
 import FontAwesomeIcon from '../../common_component/icon/FontAwesomeIcon'
+import { componentGroups, components, apiGroups, apis } from './componentCatalog'
 import styles from './LeftBar.module.scss'
-import Tools from '../../common_js/Tools'
-import Collapse from '../../common_component/material_ui/Collapse'
-import Typography from '../../common_component/material_ui/Typography'
-
-const ButtonConfig = [
-    {
-        name: "Components 组件",
-        subList: [
-            {
-                name: "Inputs 输入框",
-                subList: [
-                    {
-                        name: "Button 按钮",
-                        icon: 'hand-pointer-o',
-                        url: '/pages/Button/ButtonPage',
-                    }
-                ]
-            },
-            {
-                name: "Surfaces 表面展示",
-                subList: [
-                    {
-                        name: "Paper 纸张",
-                        icon: 'sticky-note-o',
-                    }
-                ]
-            },
-            {
-                name: "Utils 工具包",
-                subList: [
-                    {
-                        name: "Transitions 过度动画",
-                        icon: 'exchange',
-                        // url: "/transitionspage"
-                    }
-                ]
-            },
-        ],
-    },
-    {
-        name: "Component API",
-        subList: [
-            {
-                name: "Button",
-                url: "/RouteApi/pages/ButtonApi/ButtonApi"
-            },
-            {
-                name: "Button Base",
-                // url: "/api/buttonbase"
-            },
-            {
-                name: "Icon",
-                // url: "/api/icon"
-            },
-            {
-                name: "Paper",
-                // url: "/api/paper"
-            },
-        ],
-        hidden: true
-    }
-]
 
 class LeftBar extends PureComponent {
-    static defaultProps = {
-        className: '',
+    static defaultProps = { className: '', activeId: '', activeApi: '' }
+    state = { showDrawer: false, query: '', collapsed: {}, showApis: !!this.props.activeApi }
+
+    isCurrent(item) {
+        const { activeId, activeApi } = this.props
+        return activeApi ? item.demo && item.name === activeApi : item.id === activeId
     }
 
-    constructor() {
-        super(...arguments)
-
-        this.state = {
-            show_drawer: false,
-            hidden_map: {},
-        }
-
-        this.go_page_func = {}
-        this.check_collapse_func = {}
-
-        this.showDrawer = this.showDrawer.bind(this)
-        this.closeDrawer = this.closeDrawer.bind(this)
+    goPage = item => {
+        this.setState({ showDrawer: false })
+        if (!this.isCurrent(item)) Taro.redirectTo({ url: item.url })
     }
 
-    showDrawer() {
-        this.setState({
-            show_drawer: true,
-        })
-    }
-
-    closeDrawer() {
-        this.setState({
-            show_drawer: false,
-        })
-    }
-
-    checkCollapse(path, init_hidden=false) {
-        if (!this.check_collapse_func[path]) {
-            this.check_collapse_func[path] = ()=>{
-                const { hidden_map } = this.state
-                let new_hidden_map = {...hidden_map}
-                if (init_hidden && !hidden_map[path] && hidden_map[path] != false) {
-                    new_hidden_map[path] = false
-                }
-                else {
-                    new_hidden_map[path] = hidden_map[path] ? false : true
-                }
-                this.setState({
-                    hidden_map: new_hidden_map,
-                })
-            }
-        }
-        return this.check_collapse_func[path]
-    }
-
-    goPage(url) {
-        if (!this.go_page_func[url]) {
-            this.go_page_func[url] = ()=>{
-                if (url) {
-                    Taro.redirectTo({
-                        url: Tools.getMiniUrl(url)
-                    })
-                }
-            }
-        }
-
-        return this.go_page_func[url]
-    }
-
-    renderMiniButtons(button_list, deep=0) {
-        let ans = []
-        for (let i = 0; i < button_list.length; i++) {
-            let item = button_list[i]
-            if (item.subList) {
-                let subList = item.subList
-                let sub_ans = this.renderMiniButtons(subList, deep+1)
-                ans = [...ans, ...sub_ans]
-            }
-            else {
-                if (item.icon) {
-                    ans.push(
-                        <ListItem key={`${deep}_${i}`} button className={styles.list_item} onClick={this.goPage(item.url)} >
-                            <FontAwesomeIcon name={item.icon} />
-                        </ListItem> 
-                    )
-                }
-            }
-        }
-        return ans
-    }
-
-    renderFullButtons(button_list, deep=0, path='') {
-        const { hidden_map } = this.state
-
-        let ans = []
-        for (let i = 0; i < button_list.length; i++) {
-            let item = button_list[i]
-            let theClassName = styles[`padding_${deep*40}`]
-            let now_path = path+'_'+i
-            if (item.subList) {
-                theClassName += ' '+styles.bold
-            }
-            ans.push(
-                <ListItem key={i} button onClick={item.subList ? this.checkCollapse(now_path, item.hidden) : this.goPage(item.url)} >
-                    <Typography variant='body2' className={theClassName} >
-                        {item.name}
-                    </Typography>
-                </ListItem>
-            )
-            if (item.subList) {
-                let hidden = hidden_map[now_path]
-                if (!hidden && hidden != false && item.hidden) {
-                    hidden = true
-                }
-                ans.push(
-                    <Collapse key={`collapse${i}`} in={!hidden} >
-                        {this.renderFullButtons(item.subList, deep+1, now_path)}
-                    </Collapse>
-                )
-            }
-        }
-        return ans
-    }
-
-    renderDrawer() {
-        const { show_drawer } = this.state
-
+    renderNavigation() {
+        const { query, collapsed, showApis } = this.state
+        const normalize = text => text.toLowerCase().replace(/[-\s]/g, '')
+        const apiMode = showApis || /api/i.test(query)
+        const search = normalize(query).replace(/api/g, '')
+        const groups = (apiMode ? apiGroups : componentGroups).map(group => ({ ...group,
+            items: group.items.filter(item => {
+                const demo = item.demo || item
+                return [item.name, demo.name, demo.label, group.name].some(word => normalize(word).includes(search))
+            }),
+        })).filter(group => group.items.length)
         return (
-            <Drawer
-                anchor='left'
-                open={show_drawer}
-                onClose={this.closeDrawer}
-            >
-                <List>
-                    <ListItem button >
-                        <Typography variant='body2' >
-                            首页
-                        </Typography>
-                    </ListItem>
-                    {this.renderFullButtons(ButtonConfig)}
-                </List>
-            </Drawer>
-        ) 
+            <View className={styles.navigation}>
+                <View className={styles.brand}>
+                    <View className={styles.brandIcon}><FontAwesomeIcon name='cubes' /></View>
+                    <View><Text className={styles.brandName}>Material-Taro</Text><Text className={styles.brandCaption}>COMPONENT EXPLORER</Text></View>
+                </View>
+                <View className={styles.search}>
+                    <FontAwesomeIcon name='search' />
+                    <Input className={styles.searchInput} value={query} placeholder={apiMode ? '搜索 API…' : '搜索组件…'} onInput={e => this.setState({ query: e.detail.value })} />
+                    {query && <View className={styles.clearSearch} onClick={() => this.setState({ query: '' })}><FontAwesomeIcon name='times-circle' /></View>}
+                </View>
+                <View className={styles.sections}>
+                    {[false, true].map(isApi => <View key={String(isApi)}
+                        className={`${styles.section} ${apiMode === isApi ? styles.selected : ''}`}
+                        onClick={() => this.setState({ showApis: isApi, query: '', collapsed: {} })}>
+                        {isApi ? `组件 API · ${apis.length}` : `组件示例 · ${components.length}`}
+                    </View>)}
+                </View>
+                <ScrollView key={String(apiMode)} scrollY className={styles.navigationScroll}>
+                    {groups.map(group => <View key={group.id} className={styles.group}>
+                        <View className={styles.groupHeading} onClick={() => this.setState({ collapsed: { ...collapsed, [group.id]: !collapsed[group.id] } })}>
+                            <FontAwesomeIcon name={group.icon} /><Text className={styles.groupName}>{group.name}</Text>
+                            <FontAwesomeIcon name={collapsed[group.id] && !search ? 'angle-right' : 'angle-down'} />
+                        </View>
+                        {(!collapsed[group.id] || search) && group.items.map(item => <View key={item.url}
+                            className={`${styles.item} ${this.isCurrent(item) ? styles.active : ''}`} onClick={() => this.goPage(item)}>
+                            <Text>{item.name}{apiMode ? ' API' : ''}</Text>
+                            <Text className={styles.itemLabel}>{apiMode ? item.demo.label : item.label}</Text>
+                        </View>)}
+                    </View>)}
+                    {!groups.length && <View className={styles.empty}>没有找到“{query}”相关组件</View>}
+                </ScrollView>
+                <View className={styles.footer}><View className={styles.statusDot} /><Text>Taro 3 · React · Material Design</Text></View>
+            </View>
+        )
     }
 
     render() {
-        const { className } = this.props
-
-        return (
-            <React.Fragment>
-                <Paper className={`${styles.container} ${className}`} square >
-                    <List>
-                        <ListItem button className={styles.list_item} onClick={this.showDrawer} >
-                            <FontAwesomeIcon name='bars' />
-                        </ListItem>
-                        {this.renderMiniButtons(ButtonConfig)}
-                    </List>
-                </Paper>
-                {this.renderDrawer()}
-            </React.Fragment>
-        )
+        const { activeId, className } = this.props
+        const activeIndex = components.findIndex(item => item.id === activeId)
+        // Keep the previous two entries in view when redirectTo recreates the page.
+        const scrollTarget = activeIndex > 2 ? `rail-${components[activeIndex - 2].id}` : ''
+        return <React.Fragment>
+            <View className={`${styles.rail} ${className}`}>
+                <View className={`${styles.railButton} ${styles.railMenu}`} onClick={() => this.setState({ showDrawer: true })}>
+                    <FontAwesomeIcon name='bars' />
+                    <Text className={styles.railLabel}>目录</Text>
+                </View>
+                <ScrollView scrollY className={styles.railScroll} scrollIntoView={scrollTarget}>
+                    {componentGroups.map(group => <View key={group.id} className={styles.railGroup}>
+                        {group.items.map(item => <View key={item.id} id={`rail-${item.id}`}
+                            className={`${styles.railButton} ${item.id === activeId ? styles.railActive : ''}`}
+                            onClick={() => this.goPage(item)}>
+                            <FontAwesomeIcon name={item.icon} />
+                            <Text className={styles.railLabel}>{item.label}</Text>
+                        </View>)}
+                    </View>)}
+                </ScrollView>
+            </View>
+            <Drawer open={this.state.showDrawer} onClose={() => this.setState({ showDrawer: false })} PaperProps={{ className: styles.drawer }}>
+                <View className={styles.closeDrawer} onClick={() => this.setState({ showDrawer: false })}><FontAwesomeIcon name='times' /><Text>关闭目录</Text></View>
+                {this.renderNavigation()}
+            </Drawer>
+        </React.Fragment>
     }
 }
 
-export default LeftBar;
+export default LeftBar

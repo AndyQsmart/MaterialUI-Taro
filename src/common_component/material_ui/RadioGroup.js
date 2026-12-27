@@ -33,19 +33,17 @@ class RadioGroup extends PureComponent {
     render() {
         const { className, style, value, row, children, onChange } = this.props
 
-        React.Children.map(children, (child)=>{
-            if ((value == 0 || value) && child.props.value == value) {
-                child.props.checked = true
-            }
-            else {
-                child.props.checked = false
-            }
-            child.props.onChange = this.onChange
+        const items = React.Children.map(children, (child)=>{
+            if (!React.isValidElement(child)) return child
+            return React.cloneElement(child, {
+                checked: (value === 0 || Boolean(value)) && child.props.value === value,
+                onChange: this.onChange,
+            })
         })
 
         return (
             <View className={`${styles.root} ${row ? styles.row : ''} ${className}`} style={style} onClick={this.onCheck} >
-                {children}
+                {items}
             </View>
         )
     }

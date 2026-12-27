@@ -3,6 +3,7 @@
 .root {
     display: inline-flex;
     flex-direction: row;
+    width: fit-content;
     border-radius: @borderRadius;
 }
 
@@ -16,6 +17,10 @@
 
 .fullWidth {
     width: 100%;
+}
+
+.fullWidth > .grouped_horizontal {
+    flex-grow: 1;
 }
 
 .vertical {

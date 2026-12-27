@@ -1,22 +1,32 @@
-.container {
-	width: 130rpx;
-    overflow: auto;
-}
-
-.list_item {
-	display: flex;
-	justify-content: center;
-	height: 110rpx;
-}
-
-.padding_40 {
-	padding-left: 40rpx;
-}
-
-.padding_80 {
-	padding-left: 80rpx;
-}
-
-.bold {
-	font-weight: 500;
-}
+.rail { width: 104rpx; height: 100%; flex-shrink: 0; border-right: 1PX solid #e5ebf0; background: #f9fbfd; display: flex; flex-direction: column; }
+.railButton { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8rpx; padding: 18rpx 0; color: #546e7a; font-size: 32rpx; }
+.railLabel { font-size: 20rpx; line-height: 1.4; text-align: center; }
+.railMenu { flex-shrink: 0; border-bottom: 1PX solid #e5ebf0; background: #fff; color: #1976d2; }
+.railScroll { flex: 1; height: 0; min-height: 0; }
+.railGroup + .railGroup { border-top: 1PX solid #e5ebf0; }
+.railActive { color: #1976d2; background: #e3f2fd; font-weight: 600; box-shadow: inset 3PX 0 #2196f3; }
+.drawer { width: 610rpx; max-width: 88vw; }
+.navigation { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #fbfcfe; color: #455a64; }
+.brand { padding: 40rpx 32rpx 32rpx; display: flex; gap: 20rpx; align-items: center; }
+.brandIcon { width: 64rpx; height: 64rpx; border-radius: 14rpx; background: #2196f3; color: #fff; font-size: 36rpx; display: flex; align-items: center; justify-content: center; }
+.brandName { display: block; color: #263b4a; font-size: 32rpx; font-weight: 600; }
+.brandCaption { display: block; margin-top: 6rpx; font-size: 16rpx; letter-spacing: 2rpx; color: #90a4ae; }
+.search { margin: 0 28rpx 32rpx; padding: 16rpx 20rpx; display: flex; gap: 16rpx; align-items: center; border: 1PX solid #dfe7ee; border-radius: 10rpx; background: #fff; color: #90a4ae; font-size: 26rpx; }
+.searchInput { flex: 1; width: 0; min-height: 36rpx; font-size: 26rpx; color: #455a64; }
+.clearSearch { padding: 4rpx; }
+.sections { display: flex; margin: 0 28rpx 20rpx; padding: 6rpx; background: #edf2f7; border-radius: 12rpx; }
+.section { flex: 1; padding: 14rpx 0; text-align: center; font-size: 24rpx; border-radius: 8rpx; }
+.selected { background: #fff; color: #1976d2; font-weight: 600; box-shadow: 0 2rpx 6rpx rgba(38, 59, 74, .08); }
+.navigationScroll { flex: 1; height: 0; min-height: 0; }
+.group { margin-bottom: 12rpx; padding: 0 16rpx; }
+.groupHeading { display: flex; align-items: center; gap: 18rpx; padding: 22rpx 16rpx; color: #455a64; font-size: 24rpx; font-weight: 600; }
+.groupName { flex: 1; }
+.item { word-break: break-word; margin: 4rpx 0; padding: 20rpx 20rpx 20rpx 50rpx; border-radius: 8rpx; display: flex; align-items: center; justify-content: space-between; gap: 12rpx; color: #526574; font-size: 25rpx; line-height: 1.4; }
+.itemLabel { flex-shrink: 0; font-size: 22rpx; color: #91a1ad; }
+.active { color: #1976d2; background: #e7f2fe; font-weight: 600; box-shadow: inset 3PX 0 #2196f3; }
+.active .itemLabel { color: #5093ce; }
+.empty { padding: 40rpx; color: #90a4ae; font-size: 26rpx; line-height: 1.8; }
+.footer { display: flex; gap: 12rpx; align-items: center; padding: 24rpx 32rpx; border-top: 1PX solid #e8edf1; font-size: 20rpx; color: #90a4ae; }
+.statusDot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #66bb6a; }
+.closeDrawer { display: flex; gap: 16rpx; justify-content: flex-end; align-items: center; padding: 24rpx 32rpx 0; background: #fbfcfe; font-size: 24rpx; color: #78909c; }
+.drawer .navigation { flex: 1; height: 0; }

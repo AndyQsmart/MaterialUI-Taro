@@ -4,6 +4,7 @@ import { View } from '@tarojs/components'
 import Modal from './Modal';
 import Paper from './Paper';
 import Slide from './Slide';
+import { screenDuration } from './Transition'
 
 const oppositeDirection = {
     left: 'right',
@@ -24,7 +25,6 @@ class Drawer extends PureComponent {
         PaperProps: {},
         SlideProps: {},
         TransitionComponent: Slide,
-        transitionDuration: 225,
         variant: 'temporary', // 'permanent' 'persistent' 'temporary'
     }
 
@@ -34,30 +34,24 @@ class Drawer extends PureComponent {
             open, anchor, variant, elevation,
             hideBackdrop, ModalProps,
             PaperProps, SlideProps,
-            TransitionComponent, transitionDuration,
+            TransitionComponent, transitionDuration = TransitionComponent === Slide ? screenDuration : 225,
             onClose,
             ...others
         } = this.props
 
-        let paper_class_list = []
-
-        paper_class_list = []
-        if (variant === 'temporary') {
-            if (styles['paperAnchor_'+anchor]) paper_class_list.push(styles['paperAnchor_'+anchor])
-        }
-        else {
-            if (styles['paperAnchorDocked_'+anchor]) paper_class_list.push(styles['paperAnchorDocked_'+anchor])
-        }
-        if (PaperProps.className) {
-            paper_class_list.push(PaperProps.className)
-        }
+        const paperClasses = [
+            styles.paper,
+            styles['paperAnchor_' + anchor],
+            variant !== 'temporary' && styles['paperAnchorDocked_' + anchor],
+            PaperProps.className,
+        ]
 
         const drawer = (
             <Paper
                 elevation={variant === 'temporary' ? elevation : 0}
                 square
                 {...PaperProps}
-                className={`${styles.paper} ${paper_class_list.join(' ')}`}
+                className={paperClasses.filter(Boolean).join(' ')}
             >
                 {children}
             </Paper>
@@ -80,7 +74,6 @@ class Drawer extends PureComponent {
                 in={open}
                 direction={oppositeDirection[anchor]}
                 timeout={transitionDuration}
-                // appear={mounted.current}
                 {...SlideProps}
             >
               {drawer}
@@ -102,11 +95,7 @@ class Drawer extends PureComponent {
         // variant === temporary
         return (
             <Modal
-                BackdropProps={{
-                    // ...BackdropProps,
-                    // ...BackdropPropsProp,
-                    transitionDuration,
-                }}
+                BackdropProps={{ transitionDuration }}
                 className={`${styles.root} ${styles.modal} ${className}`}
                 open={open}
                 style={style}

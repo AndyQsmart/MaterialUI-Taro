@@ -14,44 +14,28 @@ class Ripple extends PureComponent {
         // onExited,
     }
 
-    constructor() {
-        super(...arguments)
+    state = { leaving: false }
 
-        this.state = {
-            leaving: false,
-        }
+    componentDidMount() {
+        if (!this.props.in) this.exit()
     }
 
     componentDidUpdate(prevProps) {
-        if (prevProps.in && !this.props.in) {
-            const { onExited, timeout } = this.props
-            this.setState({
-                leaving: true,
-            })
-            setTimeout(()=>{
-                if (onExited) {
-                    onExited()
-                }
-            }, timeout)
-        }
+        if (prevProps.in && !this.props.in) this.exit()
     }
 
-    componentDidMount() {
-        if (!this.props.in) {
-            const { onExited, timeout } = this.props
-            this.setState({
-                leaving: true,
-            })
-            setTimeout(()=>{
-                if (onExited) {
-                    onExited()
-                }
-            }, timeout)
-        }
+    componentWillUnmount() {
+        clearTimeout(this.exitTimer)
+    }
+
+    exit() {
+        const { onExited, timeout } = this.props
+        this.setState({ leaving: true })
+        if (onExited) this.exitTimer = setTimeout(onExited, timeout)
     }
 
     render() {
-        const { className, style, pulsate, rippleX, rippleY, rippleSize, in: inProps, timeout } = this.props
+        const { className, style, pulsate, rippleX, rippleY, rippleSize } = this.props
         const { leaving } = this.state
 
         return (

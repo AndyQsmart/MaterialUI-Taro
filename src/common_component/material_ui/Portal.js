@@ -24,7 +24,7 @@ class Portal extends PureComponent {
     getRootNode() {
         let { root_node } = this.state
 
-        if (root_node) {
+        if (root_node || this.readyEvent || this.props.disablePortal) {
             return
         }
 
@@ -37,15 +37,25 @@ class Portal extends PureComponent {
             })
         }
         else {
-            const onReadyEventId = _instance.router.onReady
-            Taro.eventCenter.once(onReadyEventId, () => {
-                console.log('onReady')
-                root_node = document.getElementById(_instance.page.$taroPath)
-                this.setState({
-                    root_node,
-                })
-            })
+            const path = _instance.page.$taroPath
+            this.readyEvent = _instance.router.onReady
+            this.handleReady = () => {
+                this.stopWaiting()
+                this.setState({ root_node: document.getElementById(path) })
+            }
+            Taro.eventCenter.on(this.readyEvent, this.handleReady)
         }
+    }
+
+    stopWaiting() {
+        if (this.readyEvent) {
+            Taro.eventCenter.off(this.readyEvent, this.handleReady)
+            this.readyEvent = null
+        }
+    }
+
+    componentWillUnmount() {
+        this.stopWaiting()
     }
 
     componentDidUpdate() {

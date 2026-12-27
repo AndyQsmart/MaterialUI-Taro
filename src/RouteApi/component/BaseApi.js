@@ -1,172 +1,77 @@
-import React, { Component }  from 'react'
+import React, { useEffect } from 'react'
 import Taro from '@tarojs/taro'
-import { View, ScrollView } from '@tarojs/components'
-import Typography from '../../common_component/material_ui/Typography'
-import Button from '../../common_component/material_ui/Button'
+import { View, Text, ScrollView, Navigator } from '@tarojs/components'
 import LeftBar from '../../instance_component/LeftBar/LeftBar'
-import List from '../../common_component/material_ui/List'
-import ListItem from '../../common_component/material_ui/ListItem'
+import { getApi, getComponent, getDemoApis, buttonApiUrl } from '../../instance_component/LeftBar/componentCatalog'
 import styles from './BaseApi.module.scss'
-import Divider from '../../common_component/material_ui/Divider'
 
-class BaseApi extends Component {
-    constructor() {
-        super(...arguments)
+export default function BaseApi({ name, doc }) {
+    const api = getApi(name)
+    useEffect(() => {
+        Taro.setNavigationBarTitle({ title: api && doc ? `${name} API` : '组件 API' })
+    }, [name, api, doc])
 
-        this.name = ""
-        this.props_list = []
-        this.demos_list = []
-
-        this.go_url_func = {}
+    if (!api || !doc) {
+        return <View className={styles.content}>
+            <Text className={styles.heading}>未找到该组件的 API</Text>
+            <Navigator className={styles.link} openType='redirect' url={buttonApiUrl}>查看 Button API</Navigator>
+        </View>
     }
 
-    goUrl(url) {
-        if (!this.go_url_func[url]) {
-            this.go_url_func[url] = ()=>{
-                Taro.redirectTo({
-                    url: url,
-                })
-            }
-        }
+    const { demo, demoIds } = api
+    const related = getDemoApis(demo.id).filter(item => item.name !== name)
+    const folder = name === 'FontAwesomeIcon' ? 'icon' : 'material_ui'
+    const code = `import ${name} from '../../common_component/${folder}/${name}'`
+    const copyImport = () => Taro.setClipboardData({ data: code }).catch(() => {
+        Taro.showToast({ title: '复制失败，请重试', icon: 'none' })
+    })
 
-        return this.go_url_func[url]
-    }
-
-    render() {
-        return (
-            <View className={styles.container} >
-                <LeftBar />
-                <ScrollView scrollY className={styles.main_area_container} >
-                    <View className={styles.main_area} >
-                        <Typography variant='h5' gutterBottom >
-                            {`${this.name} API`}
-                        </Typography>
-                        <Typography variant='h6' >
-                            {`The API documentation of the ${this.name} React component. Learn more about the props.`}
-                        </Typography>
-
-
-
-                        <View className={styles.spacing_big} ></View>
-                        <Typography variant='h6' gutterBottom >
-                            Import
-                        </Typography>
-                        <ScrollView scrollX className={styles.code_container} >
-                            <View className={styles.code_area} >
-                                <Typography className={styles.code_text} >
-                                    {`import ${this.name} from '../material_ui/${this.name}';`}
-                                </Typography>
+    return <View className={styles.container}>
+        <LeftBar activeId={demo.id} activeApi={name} />
+        <ScrollView scrollY className={styles.main}>
+            <View className={styles.content}>
+                <View className={styles.breadcrumb}>
+                    <Text>组件 API / {demo.group}</Text>
+                    <Navigator openType='redirect' url={demo.url} className={styles.back}>查看示例 ›</Navigator>
+                </View>
+                <Text className={styles.title}>{name} API</Text>
+                <Text className={styles.description}>{doc.description || demo.description}</Text>
+                <View className={styles.toolbar}>
+                    <Text className={styles.heading}>Import 导入</Text>
+                    <Text className={styles.back} onClick={copyImport}>复制导入</Text>
+                </View>
+                <Text className={styles.code} userSelect>{code}</Text>
+                <Text className={styles.hint}>路径以 src/pages 下的二级页面为例。</Text>
+                <View className={styles.toolbar}>
+                    <Text className={styles.heading}>Props 属性</Text>
+                    <Text className={styles.hint}>{doc.props.length} 项</Text>
+                </View>
+                <View className={styles.props}>
+                    {doc.props.map(({ name: propName, type, value, description }) => (
+                        <View key={propName} className={styles.prop}>
+                            <View className={styles.row}>
+                                <Text className={styles.name} userSelect>{propName}</Text>
+                                {value !== undefined && <Text className={styles.defaultValue}>默认值 {value}</Text>}
                             </View>
-                        </ScrollView>
-                        {
-                            this.description ?
-                                <Typography>
-                                    {this.description}
-                                </Typography>
-                            :
-                                null
-                        }
-
-
-
-                        <View className={styles.spacing_big} ></View>
-                        <Typography variant='h6' gutterBottom >
-                            Props
-                        </Typography>
-                        <View className={styles.props_area} >
-                            <View className={styles.props_item} >
-                                <View className={styles.props_row} >
-                                    <View className={styles.props_head} >
-                                        Name
-                                    </View>
-                                    <View className={styles.props_head_last} >
-                                        Type
-                                    </View>
-                                </View>
-                                <View className={styles.props_head_bottom} >
-                                    Default
-                                </View>
-                                <View className={styles.props_head_bottom} >
-                                    Description
-                                </View>
-                            </View>
-                            {
-                                this.props_list.map((item, index)=>{
-                                    return (
-                                        <React.Fragment key={index} >
-                                            <Divider light />
-                                            <View className={styles.props_item} >
-                                                <View className={styles.props_row} >
-                                                    <View className={styles.props_prop} >
-                                                        {item.name}
-                                                    </View>
-                                                    <View className={styles.props_prop_last} >
-                                                        <Typography color='secondary' variant='body2' >
-                                                            {item.type}
-                                                        </Typography>
-                                                    </View>
-                                                </View>
-                                                <View className={styles.props_prop_bottom} >
-                                                    {item.default_value}
-                                                </View>
-                                                <View className={styles.props_prop_bottom} >
-                                                    <Typography color='textSecondary' variant='body2' >
-                                                        {item.description}
-                                                    </Typography>
-                                                </View>
-                                            </View>
-                                        </React.Fragment>
-                                    )
-                                })
-                            }
+                            <Text userSelect className={styles.type}>{type}</Text>
+                            <Text className={styles.explanation}>{description}</Text>
                         </View>
-                        {
-                            this.props_description ?
-                                <Typography >
-                                    {this.props_description}
-                                </Typography>
-                            :
-                                null
-                        }
-
-
-                        {
-                            this.inheritance_description ?
-                                <React.Fragment>
-                                    <View className={styles.spacing_big} ></View>
-                                    <Typography variant='h6' gutterBottom >
-                                        Inheritance
-                                    </Typography>
-                                    <Typography >
-                                        {this.inheritance_description}
-                                    </Typography>
-                                </React.Fragment>
-                            :
-                                null
-                        }
-
-
-
-                        <View className={styles.spacing_big} ></View>
-                        <Typography variant='h6' >
-                            Demos
-                        </Typography>
-                        <List>
-                            {
-                                this.demos_list.map((item, index)=>{
-                                    return (
-                                        <ListItem key={index} >
-                                            · <Button className={styles.demo_button} color='secondary' onClick={this.goUrl(item.url)} >{item.name}</Button>
-                                        </ListItem>
-                                    )
-                                })
-                            }
-                        </List>
+                    ))}
+                </View>
+                {doc.note && <Text className={styles.description}>{doc.note}</Text>}
+                {related.length > 0 && <View className={styles.section}>
+                    <Text className={styles.heading}>相关 API</Text>
+                    <View className={styles.row}>
+                        {related.map(item => <Navigator key={item.name} className={styles.link} url={item.url} openType='redirect'>{item.name}</Navigator>)}
                     </View>
-                </ScrollView>
+                </View>}
+                <View className={styles.section}>
+                    <Text className={styles.heading}>Demos 示例</Text>
+                    <View className={styles.row}>
+                        {demoIds.map(getComponent).map(item => <Navigator key={item.id} className={styles.link} url={item.url} openType='redirect'>{item.name} {item.label} ›</Navigator>)}
+                    </View>
+                </View>
             </View>
-        )
-    }
+        </ScrollView>
+    </View>
 }
-
-export default BaseApi

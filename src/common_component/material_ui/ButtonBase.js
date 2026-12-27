@@ -8,6 +8,7 @@ class ButtonBase extends PureComponent {
         className: '',
         centerRipple: false,
         disabled: false,
+        disableRipple: false,
     }
 
     constructor() {
@@ -34,23 +35,22 @@ class ButtonBase extends PureComponent {
     }
 
     render() {
-        const { className, style, children, centerRipple, disabled, onClick, ...others } = this.props
+        const { className, style, children, centerRipple, disabled, disableRipple, onClick, ...others } = this.props
 
         return (
             <View
                 className={`${styles.root} ${disabled ? styles.disabled : ''} ${className}`}
                 onTouchStart={this.onTouchStart}
                 onTouchEnd={this.onTouchEnd}
+                onTouchMove={this.onTouchEnd}
+                onTouchCancel={this.onTouchEnd}
                 style={style}
             >
                 {children}
                 <Button className={styles.hidden_button} disabled={disabled} onClick={onClick} {...others} ></Button>
-                {
-                    disabled ?
-                        null
-                    :
-                        <TouchRipple ref={this.touch_ripple_ref} center={centerRipple} />
-                }
+                {!disabled && !disableRipple && (
+                    <TouchRipple ref={this.touch_ripple_ref} center={centerRipple} />
+                )}
             </View>
         )
     }

@@ -9,14 +9,15 @@ class Card extends PureComponent {
     }
 
     render() {
-        const { className, style, children, raised, onClick } = this.props
+        const { className, style, children, raised, onClick, ...others } = this.props
 
         return (
             <Paper
                 className={`${styles.card} ${className}`}
                 elevation={raised ? 8 : 2}
-                styles={style}
+                style={style}
                 onClick={onClick}
+                {...others}
             >
                 {children}
             </Paper>
