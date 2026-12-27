@@ -127,6 +127,14 @@ export function SelectDemo() {
             {['standard', 'filled', 'outlined'].map(variant => <View className='demo-stack' key={variant}><Text className='demo-caption'>{variant}</Text><Select variant={variant} value={value} onChange={e => setValue(e.detail.value)}>{options}</Select></View>)}
             <Text className='demo-caption'>当前值：{value}</Text>
         </DemoSection>
+        {/* [AI] 2026-12-27：与原生选择器共用选中值，便于对照两种模式。 */}
+        <DemoSection title='Menu 自定义菜单' description='设置 native={false} 可在选择器旁打开菜单。' column code={`<Select native={false} value={value} onChange={e => setValue(e.detail.value)}>
+  <MenuItem value="taro">Taro</MenuItem>
+  <MenuItem value="react">React</MenuItem>
+  <MenuItem value="material">Material Design</MenuItem>
+</Select>`}>
+            <Select native={false} value={value} onChange={e => setValue(e.detail.value)}>{options}</Select>
+        </DemoSection>
         <DemoSection title='Disabled 禁用选择器' code={`<Select disabled variant="outlined" value="taro">
   <MenuItem value="taro">Taro</MenuItem>
 </Select>`} column><Select disabled variant='outlined' value='taro'>{options}</Select></DemoSection>

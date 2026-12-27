@@ -115,7 +115,9 @@ export default {
     },
     Select: {
         props: [
+            // [AI] 2026-12-27：标明原生面板与菜单模式的切换方式。
             children('使用 MenuItem 的 value 作为选项值，子文本作为显示名称。'),
+            prop('native', 'boolean', '默认使用原生 Picker，设为 false 时使用自定义菜单。', 'true'),
             prop('value', 'string | number', '当前选中的选项值。', 'null'),
             prop('onChange', '(event) => void', 'event.detail.value 返回选项的 value，与原生 Picker 的索引不同。'),
             fieldVariant, disabled, ...appearance,

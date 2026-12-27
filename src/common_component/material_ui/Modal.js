@@ -78,10 +78,13 @@ class ModalRoot extends PureComponent {
 }
 
 // Start the transition lifecycle only once the portal's page is ready.
-export default function Modal({ disablePortal = false, ...props }) {
-    return (
-        <Portal disablePortal={disablePortal}>
-            <ModalRoot {...props} />
-        </Portal>
-    )
+export default class Modal extends PureComponent {
+    render() {
+        const { disablePortal = false, ...props } = this.props
+        return (
+            <Portal disablePortal={disablePortal}>
+                <ModalRoot {...props} />
+            </Portal>
+        )
+    }
 }

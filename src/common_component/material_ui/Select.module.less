@@ -69,8 +69,9 @@
     border-bottom-style: dotted;
 }
 
+// [AI] 2026-12-27：描边和填充样式的圆角跟随主题，与输入框保持一致。
 .outlined {
-    border-radius: 8rpx;
+    border-radius: @borderRadius;
     padding: 37rpx 28rpx;
     padding-right: (@unit * 4);
 }
@@ -98,8 +99,8 @@
 }
 
 .filled {
-    border-top-left-radius: 8rpx;
-    border-top-right-radius: 8rpx;
+    border-top-left-radius: @borderRadius;
+    border-top-right-radius: @borderRadius;
     padding-right: (@unit * 4);
     background-color: rgba(0, 0, 0, 0.09);
     padding: 54rpx 24rpx 20rpx;

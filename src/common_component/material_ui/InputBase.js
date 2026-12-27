@@ -103,6 +103,12 @@ class InputBase extends PureComponent {
             return (
                 <Input
                     ref={this.inputRef}
+                    // [AI] 2026-10-14：修复 iOS 光标在中间/最前面编辑时跳到末尾的问题。
+                    // Taro 3.3.13 生成的小程序模板把 input 的 cursor 默认绑到 value.length（光标锁末尾），
+                    // 每输入一个字 value 被回写、该表达式重算，iOS 就会把光标拉到末尾；
+                    // 显式传 -1（与 Textarea 的默认值一致）表示不干预光标位置，值恒定即不再触发重设。
+                    // 放在 {...inputProps} 之前，业务侧仍可通过 inputProps 覆盖为自定义光标位置。
+                    cursor={-1}
                     {...inputProps}
                 />
             )

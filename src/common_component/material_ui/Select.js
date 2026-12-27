@@ -1,128 +1,97 @@
-import React, { PureComponent } from 'react';
+import React, { PureComponent } from 'react'
+import { View, Picker } from '@tarojs/components'
+import Menu from './Menu'
 import styles from './Select.module.less'
-import { View, Picker } from '@tarojs/components';
-import TouchRipple from './TouchRipple';
 
-// 网页版原版
+// [AI] 2026-12-27：默认保留原生选择器，两种模式共用显示样式和选项值回调。
 class Select extends PureComponent {
     static defaultProps = {
         className: '',
-        variant: 'standard', // 'filled' 'outlined' 'standard'
+        variant: 'standard',
         value: null,
         disabled: false,
-        // onChange
+        native: true,
     }
 
-    constructor() {
-        super(...arguments)
-
-        this.state = {
-            select_list: [],
-        }
-
-        this.onChange = this.onChange.bind(this)
-    }
-
-    onChange(e) {
-        const { onChange } = this.props
-        const { select_list } = this.state
-        const { value } = e.detail
-        if (onChange) {
-            onChange({
-                target: {
-                    value: select_list[value].value,
-                },
-                detail: {
-                    value: select_list[value].value,
-                }
-            })
-        }
-    }
-
-    updateSelectList() {
-        const { children } = this.props
-        const { select_list } = this.state
-        let need_update = false
-        let new_select_list = []
-        React.Children.map(children, (child)=>{
-            if (child.props && child.props.children) {
-                let text = child.props.children
-                let value = child.props.value
-                new_select_list.push({
-                    text,
-                    value,
-                })
-            }
-        })
-
-        if (select_list.length != new_select_list.length) {
-            need_update = true
-        }
-        else {
-            for (let i = 0; i < select_list.length; i++) {
-                let item = select_list[i]
-                let new_item = new_select_list[i]
-                if (item.text != new_item.text || item.value != new_item.value) {
-                    need_update = true
-                    break
-                }
-            }
-        }
-
-        if (need_update) {
-            this.setState({
-                select_list: new_select_list,
-            })
-        }
+    constructor(props) {
+        super(props)
+        this.state = { anchor_el: null }
+        this.showMenu = this.showMenu.bind(this)
+        this.closeMenu = this.closeMenu.bind(this)
     }
 
     componentDidUpdate() {
-        this.updateSelectList()
+        if (this.state.anchor_el && (this.props.native || this.props.disabled)) {
+            this.closeMenu()
+        }
     }
 
-    componentDidMount() {
-        this.updateSelectList()
+    showMenu(event) {
+        if (!this.props.disabled) this.setState({ anchor_el: event.currentTarget })
+    }
+
+    closeMenu() {
+        this.setState({ anchor_el: null })
+    }
+
+    _selectOption(option, event) {
+        const { disabled, native, onChange } = this.props
+        if (disabled || !option || (!native && option.props.disabled)) return
+        const { value, onClick } = option.props
+        if (!native) {
+            this.closeMenu()
+            if (onClick) onClick(event)
+        }
+        if (onChange) onChange({ target: { value }, detail: { value } })
     }
 
     render() {
-        const { className, style, value, disabled, variant, children } = this.props
-        const { select_list } = this.state
-
-        let range_list = []
-        let current_index = null
-        let current_text = ''
-        for (let i = 0; i < select_list.length; i++) {
-            let item = select_list[i]
-            if (item.value == value) {
-                current_index = i
-                current_text = item.text
-            }
-            range_list.push(item.text)
-        }
-
-        let variant_clas_name = 'underline'
-        if (variant == 'outlined') {
-            variant_clas_name = 'outlined'
-        }
-        else if (variant == 'filled') {
-            variant_clas_name = 'filled'
-        }
-
-        return (
-            <Picker disabled={disabled} range={range_list} value={current_index} onChange={this.onChange} >
-                <View className={`${styles.root} ${disabled ? styles.disabled : ''}`} >
-                    <View className={`${styles.select_root} ${styles[variant_clas_name]} ${disabled ? styles.disabled : ''} ${className}`}
-                        style={style}
-                        hoverClass={disabled ? 'none' : `${styles.select_root_focus} ${styles[variant_clas_name+'_focus']}`}
-                        hoverStayTime={1000}
-                    >
-                        {current_text}
-                    </View>
-                    <View className={`${styles.icon} ${styles['icon_'+variant_clas_name]}`} ></View>
+        const { className, style, value, disabled, variant, children, native } = this.props
+        const { anchor_el } = this.state
+        const options = React.Children.toArray(children).filter(React.isValidElement)
+        // 兼容旧版数字和字符串混用的选中值，回调始终返回选项的原始类型。
+        const index = options.findIndex(item => item.props.value == value)
+        const variant_class = variant === 'outlined' || variant === 'filled' ? variant : 'underline'
+        const trigger = (
+            <View className={`${styles.root} ${disabled ? styles.disabled : ''}`}
+                onClick={native || disabled || !options.length ? undefined : this.showMenu}
+            >
+                <View className={`${styles.select_root} ${styles[variant_class]} ${disabled ? styles.disabled : ''} ${className}`}
+                    style={style}
+                    hoverClass={disabled ? 'none' : `${styles.select_root_focus} ${styles[variant_class + '_focus']}`}
+                    hoverStayTime={1000}
+                >
+                    {index < 0 ? '' : options[index].props.children}
                 </View>
-            </Picker>
+                <View className={`${styles.icon} ${styles['icon_' + variant_class]}`} />
+            </View>
+        )
+
+        if (native) {
+            return (
+                <Picker disabled={disabled || !options.length}
+                    range={options.map(item => item.props.children)}
+                    value={Math.max(0, index)}
+                    onChange={event => this._selectOption(options[event.detail.value], event)}
+                >
+                    {trigger}
+                </Picker>
+            )
+        }
+
+        // 菜单和触发区平级，避免选择或关闭事件冒泡后重新打开。
+        return (
+            <React.Fragment>
+                {trigger}
+                <Menu open={!!anchor_el && !disabled} anchorEl={anchor_el} onClose={this.closeMenu}>
+                    {options.map((item, i) => React.cloneElement(item, {
+                        selected: i === index,
+                        onClick: event => this._selectOption(item, event),
+                    }))}
+                </Menu>
+            </React.Fragment>
         )
     }
 }
 
-export default Select;
+export default Select

@@ -38,7 +38,8 @@ export default {
     MenuItem: {
         description: '在 Menu 中作为可点击的列表项，也可为 Select 提供选项。',
         props: [prop('value', 'string | number', '在 Select 中作为选项的返回值。'), ...listItemProps],
-        note: 'Select 仅读取 value 和子文本。点击事件和列表项样式适用于 Menu。',
+        // [AI] 2026-12-27：区分两种选择器对菜单项的支持。
+        note: '原生 Select 仅读取 value 和子文本。设为 native={false} 时也支持菜单项样式、禁用和点击事件。',
     },
     MenuList: { description: 'Menu 内部的列表容器，沿用 List 的属性。', props: listProps },
     Tabs: {

@@ -8,7 +8,8 @@ export const componentGroups = [
         ['checkbox', 'Checkbox', '复选框', 'check-square-o', '从一组选项中选择一个或多个项目。'],
         ['color-picker', 'Color Picker', '颜色选择器', 'eyedropper', '通过色板、色相滑块或十六进制值选择颜色。'],
         ['radio', 'Radio', '单选框', 'dot-circle-o', '从一组互斥选项中选择一个项目。'],
-        ['select', 'Select', '选择器', 'caret-square-o-down', '使用原生选择面板从列表中选择一个选项。'],
+        // [AI] 2026-12-27：补充自定义菜单模式。
+        ['select', 'Select', '选择器', 'caret-square-o-down', '通过原生选择面板或自定义菜单选择一个选项。'],
         ['switch', 'Switch', '开关', 'toggle-on', '切换设置的开启与关闭状态。'],
         ['text-field', 'Text Field', '文本框', 'i-cursor', '让用户输入和编辑文字，支持标准、填充和描边样式。'],
     ] },
